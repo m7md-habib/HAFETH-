@@ -1,0 +1,46 @@
+<div class="container">
+    <h2 class="title">Add Product</h2>
+
+    <form action="/add" method="POST" id="addForm">
+
+        <label>Product Name</label>
+        <input type="text" name="name" required class="input">
+
+        <label>Expiry Date</label>
+        <div style="display: flex; align-items: center;">
+            <input type="date" name="expiry_date" class="input" id="dateInput" style="flex:1; margin-right:5px;">
+            <button type="button" class="btn-small" onclick="getDateOCR()" style="margin-right:auto;">Use OCR</button>
+        </div>
+
+        <small>Enter the expiry date manually or use OCR</small>
+
+        <button class="btn-main" type="submit" style="margin-top:10px;">Save</button>
+    </form>
+
+    <a href="/" class="btn-main">Back</a>
+</div>
+
+<script>
+function getDateOCR(){
+    const name = document.querySelector("input[name='name']").value;
+    if(!name){
+        alert("Please enter product name first.");
+        return;
+    }
+
+    fetch('/ocr_capture', {
+        method: 'POST',
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({name: name})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if(!data.expiry_date){
+            alert("No date detected.");
+            return;
+        }
+        document.getElementById("dateInput").value = data.expiry_date;
+        alert("OCR extracted and saved date: " + data.expiry_date);
+    }).catch(e => alert("OCR failed: " + e));
+}
+</script>
